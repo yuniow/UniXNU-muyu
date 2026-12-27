@@ -33,7 +33,8 @@ jobs:
           repository: Allenwdk/UniXNU
           ref: uke-gpu
           path: UniXNU
-          submodules: recursive
+      - name: Init the NativeAdreno submodule only
+        run: git -C UniXNU submodule update --init drivers/NativeAdreno
 
       # Two cores, because this repository needs two different things from them and they do not live in
       # the same place. The upstream uke-gpu checkout above is what carries drivers/NativeAdreno, which
