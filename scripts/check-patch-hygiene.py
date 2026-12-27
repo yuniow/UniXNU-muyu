@@ -51,11 +51,11 @@ def check(path):
         j = i + 1
         old_seen = new_seen = 0
         while j < len(lines):
+            if old_seen >= old_count and new_seen >= new_count:
+                break
             body = lines[j]
             if body.startswith('@@ ') or body.startswith('diff ') or body.startswith('--- ') \
                     or body.startswith('+++ '):
-                break
-            if body == '' and (j + 1 >= len(lines) or lines[j + 1].startswith('diff ')):
                 break
             if body.startswith('+'):
                 if body.startswith('++'):
@@ -74,6 +74,11 @@ def check(path):
                 problems.append(f'{path}:{j + 1}: body line starts with {body[:1]!r}: {body[:80]}')
                 break
             j += 1
+        if j < len(lines) and lines[j].strip() != '' and lines[j][:1] in '+- ' \
+                and not lines[j].startswith(('@@ ', 'diff ', '--- ', '+++ ')):
+            problems.append(
+                f'{path}:{j + 1}: body continues past hunk header counts '
+                f'-{old_count} +{new_count}: {lines[j][:80]}')
         if (old_seen, new_seen) != (old_count, new_count):
             problems.append(
                 f'{path}:{i + 1}: hunk header says -{old_count} +{new_count} but the body has '
