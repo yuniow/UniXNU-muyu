@@ -1405,7 +1405,7 @@ diff --git a/iokit/Kernel/IOUserClient.cpp b/iokit/Kernel/IOUserClient.cpp
  
  kern_return_t
  is_io_service_open_extended(
-@@ -6946,8 +6958,9 @@ native_mobile_graphics_client_probe(void)
+@@ -6946,7 +6958,8 @@ native_mobile_graphics_client_probe(void)
  		native_mobile_graphics_client_meta = (uintptr_t)client->getMetaClass();
  		native_mobile_graphics_client_size = client->getMetaClass()->getClassSize();
  		native_mobile_graphics_client_init = client->init();
@@ -1419,7 +1419,7 @@ diff --git a/iokit/Kernel/IOUserClient.cpp b/iokit/Kernel/IOUserClient.cpp
 diff --git a/osfmk/device/iokit_rpc.c b/osfmk/device/iokit_rpc.c
 --- a/osfmk/device/iokit_rpc.c
 +++ b/osfmk/device/iokit_rpc.c
-@@ -125,7 +125,26 @@ iokit_lookup_connect_port(ipc_port_t port)
+@@ -125,6 +125,25 @@ iokit_lookup_connect_port(ipc_port_t port)
  	return iokit_lookup_io_object(port, IKOT_IOKIT_CONNECT);
  }
  
@@ -1458,7 +1458,7 @@ diff --git a/osfmk/kern/ipc_kobject.c b/osfmk/kern/ipc_kobject.c
  #include <ipc/ipc_voucher.h>
  #include <kern/sync_sema.h>
  #include <kern/work_interval.h>
-@@ -564,11 +566,14 @@ ipc_kobject_server_internal(
+@@ -564,10 +566,13 @@ ipc_kobject_server_internal(
  	int idx = ptr->kobjidx;
  	uint8_t *filter_mask = task_get_mach_kobj_filter_mask(curtask);
  
