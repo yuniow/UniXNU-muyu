@@ -55,6 +55,8 @@ def check(path):
             if body.startswith('@@ ') or body.startswith('diff ') or body.startswith('--- ') \
                     or body.startswith('+++ '):
                 break
+            if body == '' and (j + 1 >= len(lines) or lines[j + 1].startswith('diff ')):
+                break
             if body.startswith('+'):
                 if body.startswith('++'):
                     problems.append(f'{path}:{j + 1}: added line starts with a second plus: {body[:80]}')
