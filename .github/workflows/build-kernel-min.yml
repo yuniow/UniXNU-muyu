@@ -92,7 +92,7 @@ env:
 jobs:
   kernel:
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 180
+    timeout-minutes: 360
 
     steps:
       - name: Diagnose environment
