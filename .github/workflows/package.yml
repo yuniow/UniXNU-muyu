@@ -22,9 +22,15 @@ on:
           # upstream's own 27.3 profile, the identity [ipsw] declares -> uke_defconfig (no archives).
           - macos-27.3-26C5035r
         default: macos-27.3-uke
+      data_seed_run:
+        description: "build-uke-data-seed run id whose data.dbr artifact to reuse (persistent Data identity)"
+        required: false
+        default: "52224779130"
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: package-${{ github.ref }}
@@ -132,13 +138,21 @@ jobs:
           echo "::add-mask::$seed"
           echo "UNIXNU_UNIQUE_CHIP_ID=$seed" >> "$GITHUB_ENV"
 
+      - name: data seed
+        uses: actions/download-artifact@v4
+        with:
+          name: muyu-macos27-data-seed
+          path: device/data-seed
+          run-id: ${{ inputs.data_seed_run }}
+          github-token: ${{ github.token }}
+
       - name: package
         working-directory: device
         env:
           # UNIXNU_UNIQUE_CHIP_ID: normalized value exported via GITHUB_ENV by the platform seed step
           GITHUB_TOKEN: ${{ github.token }}
           OS_PROFILE: ${{ inputs.os }}
-        run: scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke
+        run: scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke --data-ramdisk ../device/data-seed/data.dbr
 
       - name: images
         uses: actions/upload-artifact@v4
