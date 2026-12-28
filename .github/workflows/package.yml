@@ -52,8 +52,8 @@ jobs:
           repository: TongHuaQWQ/UniXNU
           ref: 1b9e53a2e38b80a716c920d438b28b8d55bfe2cc
           path: UniXNU
-      - name: Init the NativeAdreno submodule only
-        run: git -C UniXNU submodule update --init drivers/NativeAdreno
+      - name: Init the Adreno driver submodules only
+        run: git -C UniXNU submodule update --init drivers/Adreno740 drivers/AdrenoMetal
 
       # The SoC layer. feeds.toml declares it with "local = ../UniXNU-sm7675-common", and resolve_soc()
       # raises "soc sm7675: ... is not a directory" instead of falling back to the git pin, so the
