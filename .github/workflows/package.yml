@@ -73,8 +73,8 @@ jobs:
         with:
           repository: Allenwdk/uefi-uke
           path: uefi-uke
-      - name: Init the uefi-uke submodules only
-        run: git -C uefi-uke submodule update --init --recursive Mu/BaseTools Mu/MU_BASECORE Mu/MU_OEM_SAMPLE Mu/MU_PLUS Mu/MU_TIANO_PLUS src
+      - name: Init the uefi-uke submodules
+        run: git -C uefi-uke submodule update --init --recursive
 
       - name: tools
         run: |
