@@ -17,7 +17,7 @@ if marker not in text:
     target.write_text(text + '''
 
 # muyu: LTO fallback for kernel_names
-def kernel_names():
+def kernel_names(*_args, **_kwargs):
     if CHECKPOINT.is_file():
         return defined_names([CHECKPOINT])
     paths = [p for p in OBJ.rglob("*.o") if p.name != "justlto.o"]
