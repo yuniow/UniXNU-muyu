@@ -152,7 +152,7 @@ jobs:
           # UNIXNU_UNIQUE_CHIP_ID: normalized value exported via GITHUB_ENV by the platform seed step
           GITHUB_TOKEN: ${{ github.token }}
           OS_PROFILE: ${{ inputs.os }}
-        run: scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke --data-ramdisk ../device/data-seed/data.dbr
+        run: python3 scripts/patch-xnu-symbols.py && scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke --data-ramdisk ../device/data-seed/data.dbr
 
       - name: images
         uses: actions/upload-artifact@v4
