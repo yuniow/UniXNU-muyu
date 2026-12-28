@@ -25,7 +25,19 @@ def kernel_names(root=None, global_only=True, *_args, **_kwargs):
     paths = [p for p in obj.rglob("*.o") if p.name != "justlto.o"]
     if not paths:
         paths = [p.with_suffix("") for p in obj.rglob("*.o.json")]
-    names = defined_names(paths, global_only)
+    # llvm-nm exits 1 if any object has no (global) symbols (e.g. empty
+    # exclaves_* objects), so scan in chunks and skip such objects.
+    names = set()
+    for i in range(0, len(paths), 256):
+        chunk = paths[i:i + 256]
+        try:
+            names.update(defined_names(chunk, global_only))
+        except subprocess.CalledProcessError:
+            for p in chunk:
+                try:
+                    names.update(defined_names([p], global_only))
+                except subprocess.CalledProcessError:
+                    pass
     if not names:
         raise SystemExit("No XNU symbol names: run the kernel pass first (it writes link.filelist)")
     return names
