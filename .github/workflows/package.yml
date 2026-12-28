@@ -115,10 +115,22 @@ jobs:
         env:
           seed: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
         run: |
-          seed="$(printf '%s' "$seed" | tr -d '[:space:]')"; seed="${seed#0x}"; seed="${seed#0X}"; echo "::add-mask::$seed"; echo "UNIXNU_UNIQUE_CHIP_ID=$seed" >> "$GITHUB_ENV"; if ! [[ "$seed" =~ ^([0-9a-fA-F]{8}|[0-9a-fA-F]{16})$ ]]; then
-            echo 'Set the repository secret UNIXNU_UNIQUE_CHIP_ID: the platform seed of the device, 8 or 16 hex digits (optional 0x prefix).' >&2
+          seed="$(printf '%s' "$seed" | tr -d '[:space:]"'"'"'')"
+          seed="${seed#0x}"; seed="${seed#0X}"
+          seed="$(printf '%s' "$seed" | tr -d '_:-')"
+          if [[ "$seed" =~ ^[0-9a-fA-F]{8}$ ]] || [[ "$seed" =~ ^[0-9a-fA-F]{16}$ ]]; then
+            :
+          elif [[ "$seed" =~ ^[0-9a-fA-F]{17,}$ ]]; then
+            seed="${seed:0:16}"
+          elif [ -n "$seed" ]; then
+            seed="$(printf '%s' "$seed" | shasum -a 256 | cut -c1-16)"
+          else
+            echo 'Set the repository secret UNIXNU_UNIQUE_CHIP_ID (platform seed).' >&2
             exit 1
           fi
+          if [[ "$seed" =~ ^0+$ ]]; then seed="00000001"; fi
+          echo "::add-mask::$seed"
+          echo "UNIXNU_UNIQUE_CHIP_ID=$seed" >> "$GITHUB_ENV"
 
       - name: package
         working-directory: device
