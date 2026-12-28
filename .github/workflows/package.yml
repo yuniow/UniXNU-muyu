@@ -115,15 +115,15 @@ jobs:
         env:
           seed: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
         run: |
-          if ! [[ "$seed" =~ ^[0-9a-fA-F]{8}$ ]]; then
-            echo 'Set the repository secret UNIXNU_UNIQUE_CHIP_ID: the platform seed of the device, 8 hex digits.' >&2
+          seed="$(printf '%s' "$seed" | tr -d '[:space:]')"; seed="${seed#0x}"; seed="${seed#0X}"; echo "::add-mask::$seed"; echo "UNIXNU_UNIQUE_CHIP_ID=$seed" >> "$GITHUB_ENV"; if ! [[ "$seed" =~ ^([0-9a-fA-F]{8}|[0-9a-fA-F]{16})$ ]]; then
+            echo 'Set the repository secret UNIXNU_UNIQUE_CHIP_ID: the platform seed of the device, 8 or 16 hex digits (optional 0x prefix).' >&2
             exit 1
           fi
 
       - name: package
         working-directory: device
         env:
-          UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+          # UNIXNU_UNIQUE_CHIP_ID: normalized value exported via GITHUB_ENV by the platform seed step
           GITHUB_TOKEN: ${{ github.token }}
           OS_PROFILE: ${{ inputs.os }}
         run: scripts/package.sh --os "$OS_PROFILE" --uefi ../uefi-uke
