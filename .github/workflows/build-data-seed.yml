@@ -47,8 +47,6 @@ jobs:
           repository: TongHuaQWQ/UniXNU
           ref: macos
           path: UniXNU
-      - name: Init the NativeAdreno submodule only
-        run: git -C UniXNU submodule update --init drivers/NativeAdreno
 
       - name: Check out the SM7675 SoC layer (feeds.toml sibling source)
         run: |
