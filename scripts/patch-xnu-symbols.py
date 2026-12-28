@@ -15,15 +15,17 @@ marker = "# muyu: LTO fallback for kernel_names"
 text = target.read_text()
 if marker not in text:
     target.write_text(text + '''
-
 # muyu: LTO fallback for kernel_names
-def kernel_names(*_args, **_kwargs):
-    if CHECKPOINT.is_file():
-        return defined_names([CHECKPOINT])
-    paths = [p for p in OBJ.rglob("*.o") if p.name != "justlto.o"]
+def kernel_names(root=None, global_only=True, *_args, **_kwargs):
+    root = Path(root) if root is not None else Path.cwd()
+    checkpoint = root / "build/xnu/checkpoints/native-4k-user-abi/kernel.macho"
+    if checkpoint.is_file():
+        return defined_names([checkpoint], global_only)
+    obj = root / OBJ
+    paths = [p for p in obj.rglob("*.o") if p.name != "justlto.o"]
     if not paths:
-        paths = [p.with_suffix("") for p in OBJ.rglob("*.o.json")]
-    names = defined_names(paths)
+        paths = [p.with_suffix("") for p in obj.rglob("*.o.json")]
+    names = defined_names(paths, global_only)
     if not names:
         raise SystemExit("No XNU symbol names: run the kernel pass first (it writes link.filelist)")
     return names
